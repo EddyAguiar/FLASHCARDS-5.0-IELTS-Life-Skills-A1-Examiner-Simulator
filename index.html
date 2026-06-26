@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>IELTS Life Skills A1 · Examiner Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7fc;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #0a2b3e;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            border-bottom: 3px solid #1e7e6c;
+            display: inline-block;
+            width: auto;
+            padding-bottom: 8px;
+        }
+
+        .header-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #2c3e66;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .badge-version {
+            background: #1e7e6c20;
+            color: #1e7e6c;
+            font-weight: 600;
+            padding: 4px 16px;
+            border-radius: 40px;
+            border: 1px solid #1e7e6c40;
+            font-size: 0.85rem;
+        }
+
+        /* FLASHCARDS */
+        .flashcards-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            background: #0a2b3e;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-bottom: 20px;
+            cursor: default;
+        }
+
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border-top: 6px solid;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.12);
+        }
+
+        .flashcard-header {
+            background: #f8fafc;
+            padding: 18px 20px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .flashcard-content {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.2s ease;
+            background: white;
+        }
+
+        .flashcard-content.active {
+            max-height: 1000px;
+            padding: 20px;
+            transition: max-height 0.5s ease-in;
+        }
+
+        .criteria-badge {
+            background: #1e7e6c;
+            color: white;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .band-highlight {
+            background: #eef2ff;
+            padding: 12px;
+            border-radius: 16px;
+            margin: 15px 0;
+            border-left: 5px solid #1e7e6c;
+        }
+
+        .example-box {
+            background: #f0fdf4;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            border-left: 4px solid #22c55e;
+        }
+
+        .example-box .en {
+            font-weight: 500;
+        }
+        .example-box .pt {
+            color: #4b5563;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .audio-btn {
+            background: #1e7e6c;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+
+        .audio-btn:hover {
+            background: #0e5e4f;
+            transform: scale(1.02);
+        }
+        .audio-btn i {
+            font-size: 0.9rem;
+        }
+
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .vocab-item {
+            background: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .vocab-item .word {
+            font-weight: 700;
+            color: #1e7e6c;
+        }
+
+        /* EXAMINER SECTION */
+        .examiner-section {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 780px) {
+            .candidates-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .flashcards-grid {
+                grid-template-columns: 1fr;
+            }
+            .vocab-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .candidate-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            transition: 0.3s;
+        }
+
+        .candidate-card.active-candidate {
+            border-color: #1e7e6c;
+            box-shadow: 0 0 0 3px rgba(30,126,108,0.2);
+        }
+
+        .candidate-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: #0a2b3e;
+        }
+
+        .candidate-card h3 .status-badge {
+            font-size: 0.7rem;
+            background: #d4e2ed;
+            padding: 2px 12px;
+            border-radius: 30px;
+            color: #14475f;
+        }
+
+        .candidate-card .question-box {
+            background: #fff8eb;
+            padding: 14px;
+            border-radius: 14px;
+            border-left: 5px solid #d97706;
+            margin: 10px 0;
+        }
+
+        .candidate-card .question-box .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #6b7a8a;
+            font-weight: 700;
+        }
+
+        .recording-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .record-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .record-btn.start {
+            background: #dc2626;
+            color: white;
+        }
+        .record-btn.start:hover {
+            background: #b91c1c;
+        }
+        .record-btn.start.recording {
+            animation: pulse 1s infinite;
+        }
+
+        .record-btn.stop {
+            background: #4b5563;
+            color: white;
+        }
+        .record-btn.stop:hover {
+            background: #374151;
+        }
+
+        .record-btn.play {
+            background: #1e7e6c;
+            color: white;
+        }
+        .record-btn.play:hover {
+            background: #0e5e4f;
+        }
+
+        .record-btn.evaluate {
+            background: #7c3aed;
+            color: white;
+        }
+        .record-btn.evaluate:hover {
+            background: #5b21b6;
+        }
+
+        .record-btn.newq {
+            background: #6b7280;
+            color: white;
+        }
+        .record-btn.newq:hover {
+            background: #4b5563;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .recording-status {
+            font-size: 0.85rem;
+            color: #4b5563;
+            margin: 6px 0;
+        }
+
+        .transcript-area {
+            width: 100%;
+            height: 80px;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            resize: vertical;
+            font-family: 'Segoe UI', monospace;
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+
+        .transcript-area:focus {
+            outline: none;
+            border-color: #1e7e6c;
+        }
+
+        .feedback-result {
+            margin-top: 15px;
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 16px;
+            border-left: 5px solid #1e7e6c;
+            display: none;
+        }
+
+        .feedback-result .score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e7e6c;
+        }
+
+        .feedback-result .suggestion {
+            margin-top: 8px;
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 780px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .card-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 22px 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            border: 1px solid #e2edf5;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .card-panel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+
+        .card-panel h2 {
+            font-size: 1.25rem;
+            color: #0a2b3e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #eef3f8;
+            padding-bottom: 12px;
+        }
+
+        .card-panel h2 i {
+            color: #1e7e6c;
+            width: 28px;
+        }
+
+        .card-panel-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.2s ease;
+        }
+
+        .card-panel-content.active {
+            max-height: 1200px;
+            padding-top: 10px;
+            transition: max-height 0.5s ease-in;
+        }
+
+        .flashcard-item {
+            background: #fafdff;
+            border-radius: 16px;
+            padding: 14px 16px;
+            border-left: 6px solid #1e7e6c;
+            border: 1px solid #e2eaf2;
+            border-left-width: 6px;
+            margin-bottom: 10px;
+        }
+
+        .flashcard-item .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #3d6a80;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .flashcard-item .content {
+            margin-top: 6px;
+            font-size: 0.95rem;
+            color: #1a3345;
+        }
+
+        .phase-tag {
+            background: #d4e2ed;
+            border-radius: 40px;
+            padding: 2px 12px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #14475f;
+        }
+
+        .btn-random {
+            background: #1a4055;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.15s;
+            width: 100%;
+            margin: 8px 0 4px;
+            box-shadow: 0 4px 10px rgba(0,20,30,0.08);
+        }
+
+        .btn-random:hover {
+            background: #0f3143;
+            transform: scale(0.98);
+        }
+
+        .question-display {
+            background: #edf5fc;
+            border-radius: 18px;
+            padding: 18px 16px;
+            margin: 16px 0 8px;
+            border: 1px solid #c9dbe9;
+            min-height: 70px;
+        }
+
+        .criteria-box {
+            background: #e6f0f8;
+            border-radius: 18px;
+            padding: 16px 18px;
+            margin: 18px 0 6px;
+            border: 1px solid #c5d8e7;
+        }
+
+        .criteria-box h3 {
+            font-size: 1rem;
+            color: #0f3d55;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .criteria-box ul {
+            list-style: none;
+            padding-left: 4px;
+        }
+
+        .criteria-box li {
+            padding: 5px 0 5px 28px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%231e7e6c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>') left center no-repeat;
+            background-size: 18px;
+            color: #1a3d52;
+            font-size: 0.9rem;
+        }
+
+        .tips-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-top: 10px;
+        }
+
+        .tip-badge {
+            background: #d4e4f0;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #0b364b;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tip-badge i {
+            color: #1a6b8a;
+        }
+
+        .phase-banner {
+            background: #0a2b3e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .phase-banner .phase-icon {
+            font-size: 1.8rem;
+        }
+        .phase-banner .phase-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .phase-banner .phase-time {
+            background: #1e7e6c;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .sample-questions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 12px 0 6px;
+        }
+
+        @media (max-width: 768px) {
+            .sample-questions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sample-card {
+            background: #fafdff;
+            border-radius: 14px;
+            padding: 12px 14px;
+            border: 1px solid #e2eaf2;
+            border-left: 5px solid #e67e22;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .sample-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .sample-card .label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #4d6a7e;
+            font-weight: 700;
+        }
+        .sample-card .content {
+            font-size: 0.9rem;
+            margin-top: 4px;
+            color: #1a3345;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px dashed #cbdae7;
+            margin: 20px 0 12px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+        }
+        .copyright {
+            display: block;
+            margin-top: 4px;
+        }
+        footer a {
+            color: #1a6b8a;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .microphone-tip {
+            background: #e0f2fe;
+            padding: 10px 16px;
+            border-radius: 20px;
+            margin-top: 12px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: #1e7e6c;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0e5e4f;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #2c3e66;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #1f2c4b;
+        }
+
+        .question-suggestion-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-suggestion-box .suggestion-en {
+            font-weight: 500;
+            color: #0a2b3e;
+        }
+
+        .question-suggestion-box .suggestion-pt {
+            color: #4b5563;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .vocab-highlight {
+            color: #1e7e6c;
+            font-weight: 600;
+        }
+
+        /* Score bar */
+        .score-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin: 6px 0;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: #1e7e6c;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-container">
+    <h1>🎙️ IELTS Life Skills A1 · Examiner Simulator</h1>
+    <div class="subtitle">
+        <span class="badge-version">Brazil · 2026</span> 
+        — Test two candidates with real questions, audio, and instant feedback
+    </div>
+</div>
+
+<!-- FLASHCARDS: VOCABULARY -->
+<div class="flashcards-section">
+    <div class="section-title">📚 Essential Vocabulary for Candidates</div>
+    <div class="flashcards-grid">
+
+        <div class="flashcard" style="border-top-color: #1e7e6c;" onclick="toggleCard(event, this)">
+            <div class="flashcard-header"><span>😊📝</span> Adjectives · Adjetivos <span class="criteria-badge">Descriptive</span></div>
+            <div class="flashcard-content">
+                <div class="vocab-grid">
+                    <div class="vocab-item"><span class="word">friendly</span> — amigável</div>
+                    <div class="vocab-item"><span class="word">kind</span> — gentil</div>
+                    <div class="vocab-item"><span class="word">helpful</span> — prestativo</div>
+                    <div class="vocab-item"><span class="word">quiet</span> — tranquilo</div>
+                    <div class="vocab-item"><span class="word">beautiful</span> — bonito</div>
+                    <div class="vocab-item"><span class="word">busy</span> — movimentado</div>
+                    <div class="vocab-item"><span class="word">modern</span> — moderno</div>
+                    <div class="vocab-item"><span class="word">relaxing</span> — relaxante</div>
+                </div>
+                <div class="example-box">
+                    <div class="en">"My neighbourhood is <span class="vocab-highlight">quiet and relaxing</span>."</div>
+                    <div class="pt">"Meu bairro é tranquilo e relaxante."</div>
+                    <button class="audio-btn" onclick="event.stopPropagation(); speakText('My neighbourhood is quiet and relaxing.')"><i class="fas fa-volume-up"></i> Listen (British)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" style="border-top-color: #2c6e9e;" onclick="toggleCard(event, this)">
+            <div class="flashcard-header"><span>📊🏆</span> Comparatives · Comparativos <span class="criteria-badge">Comparison</span></div>
+            <div class="flashcard-content">
+                <div class="vocab-grid">
+                    <div class="vocab-item"><span class="word">better than</span> — melhor que</div>
+                    <div class="vocab-item"><span class="word">bigger than</span> — maior que</div>
+                    <div class="vocab-item"><span class="word">more interesting than</span> — mais interessante que</div>
+                    <div class="vocab-item"><span class="word">the best</span> — o melhor</div>
+                    <div class="vocab-item"><span class="word">the most beautiful</span> — o mais bonito</div>
+                    <div class="vocab-item"><span class="word">cheaper than</span> — mais barato que</div>
+                </div>
+                <div class="example-box">
+                    <div class="en">"Summer is <span class="vocab-highlight">better than winter</span>."</div>
+                    <div class="pt">"O verão é melhor que o inverno."</div>
+                    <button class="audio-btn" onclick="event.stopPropagation(); speakText('Summer is better than winter.')"><i class="fas fa-volume-up"></i> Listen (British)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" style="border-top-color: #7c3aed;" onclick="toggleCard(event, this)">
+            <div class="flashcard-header"><span>🔮⚡</span> Modal Verbs · Verbos Modais <span class="criteria-badge">Essential</span></div>
+            <div class="flashcard-content">
+                <div class="vocab-grid">
+                    <div class="vocab-item"><span class="word">can</span> — poder/conseguir</div>
+                    <div class="vocab-item"><span class="word">would</span> — gostaria (cortesia)</div>
+                    <div class="vocab-item"><span class="word">should</span> — deveria (conselho)</div>
+                    <div class="vocab-item"><span class="word">might</span> — talvez (possibilidade)</div>
+                </div>
+                <div class="example-box">
+                    <div class="en">"I <span class="vocab-highlight">would</span> like to visit the mountains."</div>
+                    <div class="pt">"Eu gostaria de visitar as montanhas."</div>
+                    <button class="audio-btn" onclick="event.stopPropagation(); speakText('I would like to visit the mountains.')"><i class="fas fa-volume-up"></i> Listen (British)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" style="border-top-color: #d97706;" onclick="toggleCard(event, this)">
+            <div class="flashcard-header"><span>📝🔗</span> Adverbs · Advérbios <span class="criteria-badge">Frequency</span></div>
+            <div class="flashcard-content">
+                <div class="vocab-grid">
+                    <div class="vocab-item"><span class="word">always</span> — sempre</div>
+                    <div class="vocab-item"><span class="word">usually</span> — geralmente</div>
+                    <div class="vocab-item"><span class="word">sometimes</span> — às vezes</div>
+                    <div class="vocab-item"><span class="word">never</span> — nunca</div>
+                </div>
+                <div class="example-box">
+                    <div class="en">"I <span class="vocab-highlight">usually</span> go to the park."</div>
+                    <div class="pt">"Eu geralmente vou ao parque."</div>
+                    <button class="audio-btn" onclick="event.stopPropagation(); speakText('I usually go to the park.')"><i class="fas fa-volume-up"></i> Listen (British)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" style="border-top-color: #b91c1c;" onclick="toggleCard(event, this)">
+            <div class="flashcard-header"><span>🏃📝</span> Verbs · Verbos <span class="criteria-badge">Everyday</span></div>
+            <div class="flashcard-content">
+                <div class="vocab-grid">
+                    <div class="vocab-item"><span class="word">live</span> — morar</div>
+                    <div class="vocab-item"><span class="word">work</span> — trabalhar</div>
+                    <div class="vocab-item"><span class="word">study</span> — estudar</div>
+                    <div class="vocab-item"><span class="word">enjoy</span> — aproveitar</div>
+                    <div class="vocab-item"><span class="word">prefer</span> — preferir</div>
+                    <div class="vocab-item"><span class="word">visit</span> — visitar</div>
+                </div>
+                <div class="example-box">
+                    <div class="en">"I <span class="vocab-highlight">enjoy</span> reading books."</div>
+                    <div class="pt">"Eu gosto de ler livros."</div>
+                    <button class="audio-btn" onclick="event.stopPropagation(); speakText('I enjoy reading books.')"><i class="fas fa-volume-up"></i> Listen (British)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" style="border-top-color: #2b9348;" onclick="toggleCard(event, this)">
+            <div class="flashcard-header"><span>📍🔗</span> Prepositions · Preposições <span class="criteria-badge">Place/Time</span></div>
+            <div class="flashcard-content">
+                <div class="vocab-grid">
+                    <div class="vocab-item"><span class="word">in</span> — em (dentro)</div>
+                    <div class="vocab-item"><span class="word">on</span> — em (sobre)</div>
+                    <div class="vocab-item"><span class="word">at</span> — em (local/hora)</div>
+                    <div class="vocab-item"><span class="word">with</span> — com</div>
+                    <div class="vocab-item"><span class="word">to</span> — para (direção)</div>
+                    <div class="vocab-item"><span class="word">from</span> — de (origem)</div>
+                </div>
+                <div class="example-box">
+                    <div class="en">"I go <span class="vocab-highlight">to</span> the park <span class="vocab-highlight">with</span> my friends."</div>
+                    <div class="pt">"Eu vou ao parque com meus amigos."</div>
+                    <button class="audio-btn" onclick="event.stopPropagation(); speakText('I go to the park with my friends.')"><i class="fas fa-volume-up"></i> Listen (British)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- GRID: STRUCTURE + QUESTION BANK -->
+<div class="grid-2col">
+    <div class="card-panel" onclick="togglePanel(this)">
+        <h2><i class="fas fa-layer-group"></i> Test Structure <i class="fas fa-chevron-down" style="margin-left:auto;font-size:0.8rem;color:#94a3b8;"></i></h2>
+        <div class="card-panel-content active">
+            <div class="phase-banner" style="background: #1e7e6c;">
+                <span class="phase-icon">🗣️</span>
+                <span class="phase-text">Phase 1 · Questions & Answers</span>
+                <span class="phase-time">9–10 min</span>
+            </div>
+            <div class="flashcard-item" style="border-left-color: #2c6e9e;">
+                <div class="label"><span><i class="far fa-clock"></i> Phase 1a</span> <span class="phase-tag">4–5 min</span></div>
+                <div class="content"><strong>Personal questions</strong> · name, nationality, work/study, where you live.</div>
+            </div>
+            <div class="flashcard-item" style="border-left-color: #d97706;">
+                <div class="label"><span><i class="far fa-comments"></i> Phase 1b</span> <span class="phase-tag">5 min</span></div>
+                <div class="content"><strong>Candidates ask each other</strong> · neighbours, favourite season, reading, learning English.</div>
+            </div>
+            <div class="phase-banner" style="background: #2c6e9e; margin-top:16px;">
+                <span class="phase-icon">👂</span>
+                <span class="phase-text">Phase 2 · Listening & Discussion</span>
+                <span class="phase-time">7–8 min</span>
+            </div>
+            <div class="flashcard-item" style="border-left-color: #7c3aed;">
+                <div class="label"><span><i class="fas fa-headphones-alt"></i> Phase 2a</span> <span class="phase-tag">4 min</span></div>
+                <div class="content"><strong>Listening comprehension</strong> · 2 short recordings + questions (price, time, place).</div>
+            </div>
+            <div class="flashcard-item" style="border-left-color: #b91c1c;">
+                <div class="label"><span><i class="fas fa-people-arrows"></i> Phase 2b</span> <span class="phase-tag">3–4 min</span></div>
+                <div class="content"><strong>Guided discussion</strong> · places to go at the weekend, parties and festivals.</div>
+            </div>
+
+            <div class="criteria-box">
+                <h3><i class="fas fa-clipboard-check"></i> Assessment Criteria 2026</h3>
+                <ul>
+                    <li><strong>Listening comprehension</strong> – identifies main information and details.</li>
+                    <li><strong>Interaction</strong> – asks questions and maintains conversation.</li>
+                    <li><strong>Fluency & coherence</strong> – speaks clearly and logically.</li>
+                    <li><strong>Pronunciation</strong> – intelligible with appropriate intonation.</li>
+                    <li><strong>Active listening</strong> – demonstrates understanding.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-panel" onclick="togglePanel(this)">
+        <h2><i class="fas fa-shuffle"></i> Question Bank <i class="fas fa-chevron-down" style="margin-left:auto;font-size:0.8rem;color:#94a3b8;"></i></h2>
+        <div class="card-panel-content active">
+            <p style="font-size:0.9rem; color:#2f536b; margin-bottom: 12px;">Real IELTS Life Skills A1 questions with sample answers.</p>
+            <button class="btn-random" id="randomQuestionBtn"><i class="fas fa-dice"></i> Generate random question</button>
+            <div class="question-display" id="questionDisplay">
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                    <i class="fas fa-quote-left" style="color: #1e7e6c; font-size: 1.3rem; opacity: 0.7;"></i>
+                    <span id="questionText" style="font-size: 1rem; color: #08212e; line-height: 1.5;">Click "Generate" to see a question.</span>
+                </div>
+            </div>
+
+            <div style="max-height:300px; overflow-y:auto; margin-top:12px;">
+                <div id="questionSuggestions">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <div style="background: #e8f4ee; border-radius: 18px; padding: 14px 16px; border-left: 4px solid #2e7d5e; margin-top:12px;">
+                <div style="display: flex; gap: 12px;">
+                    <i class="fas fa-lightbulb" style="color: #2e7d5e; font-size: 1.2rem;"></i>
+                    <div>
+                        <strong style="color: #1c553f;">Examiner Tip</strong>
+                        <p style="font-size:0.9rem; color: #1f4d3b;">Use adjectives, comparatives and modal verbs to enrich responses.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SAMPLE QUESTIONS -->
+<div style="margin: 6px 0 18px;">
+    <h2 style="font-size: 1.1rem; color: #0a2b3e; display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+        <i class="fas fa-clipboard-list"></i> Sample Questions for Candidates
+    </h2>
+    <div class="sample-questions-grid">
+        <div class="sample-card"><div class="label">Phase 1a</div><div class="content"><strong>"What is your full name?"</strong> · "Where are you from?"</div></div>
+        <div class="sample-card"><div class="label">Phase 1a</div><div class="content"><strong>"Do you work or study?"</strong> · "Tell me about your job."</div></div>
+        <div class="sample-card"><div class="label">Phase 1b</div><div class="content"><strong>"Ask about neighbours"</strong> · "Do you know your neighbours?"</div></div>
+        <div class="sample-card"><div class="label">Phase 1b</div><div class="content"><strong>"Favourite time of year"</strong> · "What's your favourite season?"</div></div>
+        <div class="sample-card" style="grid-column: span 2; border-left-color: #1e7e6c;">
+            <div class="label">Phase 2a · Listening</div>
+            <div class="content"><strong>"Where does the woman want to go?"</strong> · "How much is the ticket?" · "What time does the party start?"</div>
+        </div>
+    </div>
+</div>
+
+<!-- EXAMINER SIMULATOR -->
+<div class="examiner-section">
+    <h2 style="color: #0a2b3e; display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+        <i class="fas fa-users"></i> Examiner Simulator · Two Candidates
+        <span style="font-size:0.8rem; font-weight:400; color:#4b5563;">Click "Record" to test each candidate</span>
+    </h2>
+
+    <div class="candidates-grid">
+        <!-- Candidate A -->
+        <div class="candidate-card" id="candidateA">
+            <h3>
+                <i class="fas fa-user-circle" style="color:#1e7e6c;"></i> Candidate A
+                <span class="status-badge" id="statusA">Ready</span>
+            </h3>
+            <div class="question-box">
+                <div class="label">📌 Question for Candidate A</div>
+                <p id="questionA" style="margin-top:6px; font-weight:500;">Click "New Question" for Candidate A</p>
+                <button class="audio-btn" onclick="speakText(document.getElementById('questionA').textContent)" style="margin-top:4px;">
+                    <i class="fas fa-volume-up"></i> Listen to question
+                </button>
+            </div>
+
+            <div class="recording-controls">
+                <button class="record-btn start" id="recordA" onclick="toggleRecording('A')">
+                    <i class="fas fa-microphone"></i> Record
+                </button>
+                <button class="record-btn play" id="playA" onclick="playRecording('A')" disabled>
+                    <i class="fas fa-play"></i> Play
+                </button>
+                <button class="record-btn evaluate" id="evaluateA" onclick="evaluateCandidate('A')" disabled>
+                    <i class="fas fa-star"></i> Evaluate
+                </button>
+                <button class="record-btn newq" onclick="generateQuestionFor('A')">
+                    <i class="fas fa-dice"></i> New
+                </button>
+            </div>
+
+            <div class="recording-status" id="statusTextA">⏺️ Ready to record</div>
+
+            <textarea class="transcript-area" id="transcriptA" placeholder="Transcript will appear here..."></textarea>
+
+            <div class="feedback-result" id="feedbackA">
+                <div class="flex-between">
+                    <span class="score" id="scoreA">--</span>
+                    <span style="font-size:0.85rem; color:#4b5563;">Estimated level</span>
+                </div>
+                <div class="score-bar"><div class="score-bar-fill" id="scoreBarA" style="width:0%"></div></div>
+                <div class="suggestion" id="suggestionA">Suggestions will appear here...</div>
+            </div>
+        </div>
+
+        <!-- Candidate B -->
+        <div class="candidate-card" id="candidateB">
+            <h3>
+                <i class="fas fa-user-circle" style="color:#2c6e9e;"></i> Candidate B
+                <span class="status-badge" id="statusB">Ready</span>
+            </h3>
+            <div class="question-box">
+                <div class="label">📌 Question for Candidate B</div>
+                <p id="questionB" style="margin-top:6px; font-weight:500;">Click "New Question" for Candidate B</p>
+                <button class="audio-btn" onclick="speakText(document.getElementById('questionB').textContent)" style="margin-top:4px;">
+                    <i class="fas fa-volume-up"></i> Listen to question
+                </button>
+            </div>
+
+            <div class="recording-controls">
+                <button class="record-btn start" id="recordB" onclick="toggleRecording('B')">
+                    <i class="fas fa-microphone"></i> Record
+                </button>
+                <button class="record-btn play" id="playB" onclick="playRecording('B')" disabled>
+                    <i class="fas fa-play"></i> Play
+                </button>
+                <button class="record-btn evaluate" id="evaluateB" onclick="evaluateCandidate('B')" disabled>
+                    <i class="fas fa-star"></i> Evaluate
+                </button>
+                <button class="record-btn newq" onclick="generateQuestionFor('B')">
+                    <i class="fas fa-dice"></i> New
+                </button>
+            </div>
+
+            <div class="recording-status" id="statusTextB">⏺️ Ready to record</div>
+
+            <textarea class="transcript-area" id="transcriptB" placeholder="Transcript will appear here..."></textarea>
+
+            <div class="feedback-result" id="feedbackB">
+                <div class="flex-between">
+                    <span class="score" id="scoreB">--</span>
+                    <span style="font-size:0.85rem; color:#4b5563;">Estimated level</span>
+                </div>
+                <div class="score-bar"><div class="score-bar-fill" id="scoreBarB" style="width:0%"></div></div>
+                <div class="suggestion" id="suggestionB">Suggestions will appear here...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="microphone-tip">
+        🎙️ <strong>How to use:</strong> Click "Record" for each candidate. Speak the answer in English. Click "Play" to listen. Click "Evaluate" to receive feedback with suggestions and examples.
+    </div>
+</div>
+
+<footer>
+    Inglês Profissional • Preparação para Exames • Cambridge • IELTS • TOEFL • Duolingo English Test (DET)<br>
+    <span class="copyright">© English VClass • Edson D'Aguiar</span>
+    • Agende Aulas <a href="https://wa.me/5541991725009" target="_blank">• VClass English •</a>
+</footer>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<script>
+    // ===================== QUESTION BANK WITH SUGGESTIONS =====================
+    const questionBank = [
+        {
+            q: "What is your full name? Can you spell it?",
+            suggestion_en: "My full name is [Name]. I spell it [spelling].",
+            suggestion_pt: "Meu nome completo é [Nome]. Eu soletro [soletração]."
+        },
+        {
+            q: "Where are you from? Do you like your country?",
+            suggestion_en: "I am from Brazil. I love my country because it is beautiful and diverse.",
+            suggestion_pt: "Eu sou do Brasil. Eu amo meu país porque é bonito e diverso."
+        },
+        {
+            q: "Do you work or study? Tell me about your job/studies.",
+            suggestion_en: "I work as a [job]. I enjoy it because it is interesting and challenging.",
+            suggestion_pt: "Eu trabalho como [profissão]. Eu gosto porque é interessante e desafiador."
+        },
+        {
+            q: "Where do you live? Do you like your neighbourhood?",
+            suggestion_en: "I live in [city]. My neighbourhood is quiet and friendly.",
+            suggestion_pt: "Eu moro em [cidade]. Meu bairro é tranquilo e amigável."
+        },
+        {
+            q: "What do you usually do in your free time?",
+            suggestion_en: "I usually read books and watch films. I also enjoy spending time with my family.",
+            suggestion_pt: "Eu geralmente leio livros e assisto filmes. Também gosto de passar tempo com minha família."
+        },
+        {
+            q: "Tell me about your family. Do you have brothers or sisters?",
+            suggestion_en: "I have a small family. I have one brother and one sister.",
+            suggestion_pt: "Eu tenho uma família pequena. Tenho um irmão e uma irmã."
+        },
+        {
+            q: "Ask your partner about his/her neighbours.",
+            suggestion_en: "Do you know your neighbours? What are they like?",
+            suggestion_pt: "Você conhece seus vizinhos? Como eles são?"
+        },
+        {
+            q: "Ask your partner about his/her favourite time of year.",
+            suggestion_en: "What is your favourite season? Why do you like it?",
+            suggestion_pt: "Qual é a sua estação favorita? Por que você gosta dela?"
+        },
+        {
+            q: "Ask your partner about the things he/she reads.",
+            suggestion_en: "What do you like to read in your free time? Do you prefer books or magazines?",
+            suggestion_pt: "O que você gosta de ler no seu tempo livre? Você prefere livros ou revistas?"
+        },
+        {
+            q: "Ask your partner about how he/she learns English.",
+            suggestion_en: "How do you learn English? Do you use apps or take classes?",
+            suggestion_pt: "Como você aprende inglês? Você usa aplicativos ou faz aulas?"
+        },
+        {
+            q: "Talk about places you like to go to at the weekend.",
+            suggestion_en: "I like to go to the park. It is relaxing and I can meet my friends there.",
+            suggestion_pt: "Eu gosto de ir ao parque. É relaxante e posso encontrar meus amigos lá."
+        },
+        {
+            q: "Talk about parties and festivals you enjoy.",
+            suggestion_en: "I enjoy birthday parties because I can see my family and eat delicious food.",
+            suggestion_pt: "Eu gosto de festas de aniversário porque posso ver minha família e comer comida deliciosa."
+        },
+        {
+            q: "What do you do on your birthday? Do you like parties?",
+            suggestion_en: "I usually have dinner with my family. I like small parties with close friends.",
+            suggestion_pt: "Eu geralmente janto com minha família. Gosto de festas pequenas com amigos próximos."
+        },
+        {
+            q: "Is there an important festival in your country? Tell us about it.",
+            suggestion_en: "Carnival is very important in Brazil. It is colourful and full of music and dancing.",
+            suggestion_pt: "O Carnaval é muito importante no Brasil. É colorido e cheio de música e dança."
+        },
+        {
+            q: "Where does the woman want to go? (town / mountains / park)",
+            suggestion_en: "She wants to go to the town. She mentioned shops and restaurants.",
+            suggestion_pt: "Ela quer ir à cidade. Ela mencionou lojas e restaurantes."
+        },
+        {
+            q: "How much is the return ticket? What time does the party start?",
+            suggestion_en: "The ticket costs £7. The party starts at 7 o'clock.",
+            suggestion_pt: "O bilhete custa £7. A festa começa às 7 horas."
+        },
+        {
+            q: "Who can the woman see in Littlegate? What is the man worried about?",
+            suggestion_en: "She can see her cousin. He is worried about his new boots.",
+            suggestion_pt: "Ela pode ver sua prima. Ele está preocupado com suas novas botas."
+        }
+    ];
+
+    // ===================== STATE =====================
+    const state = { A: { recording: false, audioURL: null, transcript: '', evaluated: false }, B: { recording: false, audioURL: null, transcript: '', evaluated: false } };
+    let mediaRecorders = { A: null, B: null };
+    let audioChunks = { A: [], B: [] };
+
+    // ===================== SPEECH SYNTHESIS (BRITISH) =====================
+    function speakText(text) {
+        if (!text || text.trim().length === 0) return;
+        const cleanText = text.replace(/[^\w\s.,!?']/g, ' ').trim();
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            const voices = speechSynthesis.getVoices();
+            const britishVoice = voices.find(v => v.lang.startsWith('en-GB') || v.name.toLowerCase().includes('uk') || v.name.toLowerCase().includes('british'));
+            if (britishVoice) utterance.voice = britishVoice;
+            utterance.lang = 'en-GB';
+            utterance.rate = 0.9;
+            speechSynthesis.speak(utterance);
+        }
+    }
+
+    if ('speechSynthesis' in window) {
+        speechSynthesis.getVoices();
+        speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+    }
+
+    // ===================== FLASHCARDS =====================
+    function toggleCard(event, card) {
+        if (event && event.target && event.target.closest('.audio-btn')) return;
+        const content = card.querySelector('.flashcard-content');
+        if (content) content.classList.toggle('active');
+    }
+
+    // ===================== PANELS =====================
+    function togglePanel(panel) {
+        const content = panel.querySelector('.card-panel-content');
+        if (content) content.classList.toggle('active');
+        const icon = panel.querySelector('.fa-chevron-down');
+        if (icon) icon.style.transform = content.classList.contains('active') ? 'rotate(0deg)' : 'rotate(-90deg)';
+    }
+
+    // ===================== QUESTION BANK DISPLAY =====================
+    function renderQuestionSuggestions() {
+        const container = document.getElementById('questionSuggestions');
+        let html = '<div style="font-weight:600;font-size:0.9rem;color:#0a2b3e;margin-bottom:8px;">📌 Questions with suggested answers:</div>';
+        questionBank.forEach((item, index) => {
+            html += `
+                <div class="question-suggestion-box" style="cursor:pointer;" onclick="selectQuestion(${index})">
+                    <div style="font-weight:600;color:#1e7e6c;font-size:0.9rem;">${item.q}</div>
+                    <div class="suggestion-en">💡 ${item.suggestion_en}</div>
+                    <div class="suggestion-pt">📖 ${item.suggestion_pt}</div>
+                    <button class="audio-btn" onclick="event.stopPropagation(); speakText('${item.suggestion_en}')" style="margin-top:4px;">
+                        <i class="fas fa-volume-up"></i> Listen to sample answer
+                    </button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function selectQuestion(index) {
+        const q = questionBank[index];
+        document.getElementById('questionText').textContent = q.q;
+        // Also update active candidate questions if possible
+        const activeA = document.getElementById('questionA');
+        const activeB = document.getElementById('questionB');
+        // Only update if the question is empty or default
+        if (activeA.textContent.includes('Click "New Question"')) {
+            activeA.textContent = q.q;
+        }
+        if (activeB.textContent.includes('Click "New Question"')) {
+            activeB.textContent = q.q;
+        }
+        speakText(q.q);
+    }
+
+    // ===================== GENERATE QUESTIONS =====================
+    function generateQuestionFor(candidate) {
+        const idx = Math.floor(Math.random() * questionBank.length);
+        const q = questionBank[idx];
+        document.getElementById(`question${candidate}`).textContent = q.q;
+        document.getElementById(`feedback${candidate}`).style.display = 'none';
+        document.getElementById(`transcript${candidate}`).value = '';
+        state[candidate].evaluated = false;
+        document.getElementById(`status${candidate}`).textContent = 'New question';
+        document.getElementById(`evaluate${candidate}`).disabled = true;
+    }
+
+    // ===================== RECORDING =====================
+    async function toggleRecording(candidate) {
+        const btn = document.getElementById(`record${candidate}`);
+        const statusText = document.getElementById(`statusText${candidate}`);
+        const playBtn = document.getElementById(`play${candidate}`);
+        const evalBtn = document.getElementById(`evaluate${candidate}`);
+
+        if (state[candidate].recording) {
+            if (mediaRecorders[candidate]) {
+                mediaRecorders[candidate].stop();
+                mediaRecorders[candidate] = null;
+            }
+            state[candidate].recording = false;
+            btn.innerHTML = '<i class="fas fa-microphone"></i> Record';
+            btn.classList.remove('recording');
+            statusText.textContent = '⏹️ Recording finished';
+            document.getElementById(`status${candidate}`).textContent = 'Recorded';
+            playBtn.disabled = false;
+            evalBtn.disabled = false;
+            return;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const recorder = new MediaRecorder(stream);
+            mediaRecorders[candidate] = recorder;
+            audioChunks[candidate] = [];
+
+            recorder.ondataavailable = (event) => {
+                if (event.data.size > 0) audioChunks[candidate].push(event.data);
+            };
+
+            recorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks[candidate], { type: 'audio/webm' });
+                state[candidate].audioURL = URL.createObjectURL(audioBlob);
+                const transcript = document.getElementById(`transcript${candidate}`).value || 
+                    "Response recorded. Click 'Play' to listen and 'Evaluate' for feedback.";
+                document.getElementById(`transcript${candidate}`).value = transcript;
+                state[candidate].transcript = transcript;
+                document.getElementById(`status${candidate}`).textContent = 'Ready to evaluate';
+            };
+
+            recorder.start();
+            state[candidate].recording = true;
+            btn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+            btn.classList.add('recording');
+            statusText.textContent = '🔴 Recording...';
+            document.getElementById(`status${candidate}`).textContent = 'Recording';
+            playBtn.disabled = true;
+            evalBtn.disabled = true;
+
+        } catch (err) {
+            alert('Please allow microphone access to record. Error: ' + err.message);
+        }
+    }
+
+    function playRecording(candidate) {
+        const url = state[candidate].audioURL;
+        if (!url) { alert('No recording found. Please record first.'); return; }
+        const audio = new Audio(url);
+        audio.play();
+    }
+
+    // ===================== EVALUATE CANDIDATE =====================
+    function evaluateCandidate(candidate) {
+        const transcript = document.getElementById(`transcript${candidate}`).value.trim();
+        const feedbackDiv = document.getElementById(`feedback${candidate}`);
+        const scoreSpan = document.getElementById(`score${candidate}`);
+        const scoreBar = document.getElementById(`scoreBar${candidate}`);
+        const suggestionDiv = document.getElementById(`suggestion${candidate}`);
+
+        if (!transcript || transcript.length < 3) {
+            alert('Please write the candidate\'s response in the transcript field or record audio.');
+            return;
+        }
+
+        const wordCount = transcript.split(/\s+/).filter(w => w.length > 0).length;
+        const sentenceCount = transcript.split(/[.!?]\s+/).length;
+
+        let score = 0;
+        let details = [];
+        let vocabUsed = [];
+        const maxScore = 12;
+
+        // Vocabulary analysis
+        const patterns = [
+            { regex: /\b(friendly|kind|helpful|funny|quiet|outgoing|patient|honest|nice|polite)\b/i, name: "personality adjectives", points: 1.5 },
+            { regex: /\b(better than|worse than|bigger than|smaller than|more interesting|the best|the most|cheaper than)\b/i, name: "comparatives/superlatives", points: 2 },
+            { regex: /\b(can|could|would|should|must|might|may|will)\b/i, name: "modal verbs", points: 2 },
+            { regex: /\b(always|usually|sometimes|never|often|rarely|very|really|quite)\b/i, name: "adverbs", points: 1.5 },
+            { regex: /\b(live|work|study|like|enjoy|prefer|visit|travel|spend|meet|cook|read|watch|listen|play|go|come|take)\b/i, name: "everyday verbs", points: 1 },
+            { regex: /\b(beautiful|quiet|busy|modern|traditional|comfortable|expensive|cheap|relaxing|exciting|peaceful)\b/i, name: "descriptive adjectives", points: 1.5 },
+            { regex: /\b(in|on|at|with|for|to|from|about|of|by)\b/i, name: "prepositions", points: 0.5 }
+        ];
+
+        patterns.forEach(p => {
+            if (p.regex.test(transcript)) {
+                score += p.points;
+                vocabUsed.push(p.name);
+                details.push(`✅ Uses ${p.name}`);
+            }
+        });
+
+        // Structure
+        if (sentenceCount >= 3) { score += 1; details.push("✅ Good structure with multiple sentences."); }
+        if (wordCount >= 20) { score += 1; details.push("✅ Good length (20+ words)."); }
+        if (wordCount < 15) { details.push("⚠️ Try to expand your answer with more details."); }
+
+        // Calculate percentage and level
+        const percentage = Math.min(100, Math.round((score / maxScore) * 100));
+        let estimatedBand = 3 + (score / maxScore) * 4;
+        estimatedBand = Math.min(7, Math.max(3, estimatedBand));
+        const bandRounded = estimatedBand.toFixed(1);
+
+        // Level description
+        let levelText = "";
+        let bandMessage = "";
+        if (estimatedBand >= 6.5) { levelText = "🌟 Strong Pass"; bandMessage = "Excellent! You are on track for A1 Pass."; }
+        else if (estimatedBand >= 5.5) { levelText = "📈 Pass with support"; bandMessage = "Good progress! Focus on using more adjectives and comparatives."; }
+        else if (estimatedBand >= 4.5) { levelText = "📖 Developing"; bandMessage = "Keep practicing. Use the flashcards to learn new vocabulary."; }
+        else { levelText = "📚 Beginner"; bandMessage = "Continue practicing with the vocabulary flashcards and sample answers."; }
+
+        // Get the current question for personalized suggestion
+        const questionText = document.getElementById(`question${candidate}`).textContent;
+        const matchedQ = questionBank.find(item => item.q === questionText) || questionBank[0];
+
+        // Suggestions
+        let suggestions = [];
+        if (!/friendly|kind|helpful|quiet|beautiful|busy|modern|relaxing/i.test(transcript)) {
+            suggestions.push("Use descriptive adjectives like <strong>friendly</strong>, <strong>quiet</strong>, or <strong>beautiful</strong>.");
+        }
+        if (!/better than|more interesting|the best|the most|cheaper than/i.test(transcript)) {
+            suggestions.push("Use comparatives like <strong>better than</strong> or <strong>more interesting than</strong>.");
+        }
+        if (!/can|could|would|should|must|might/i.test(transcript)) {
+            suggestions.push("Use modal verbs like <strong>would</strong> (politeness) or <strong>should</strong> (advice).");
+        }
+        if (!/always|usually|sometimes|never|often|rarely/i.test(transcript)) {
+            suggestions.push("Use adverbs like <strong>usually</strong>, <strong>sometimes</strong> or <strong>always</strong>.");
+        }
+        if (wordCount < 20) {
+            suggestions.push("Expand your answer with more details and examples.");
+        }
+        if (sentenceCount < 3) {
+            suggestions.push("Use 3 or more complete sentences.");
+        }
+
+        const suggestionText = suggestions.length > 0 
+            ? suggestions.map(s => `• ${s}`).join('<br>')
+            : "✅ Excellent use of vocabulary! Keep practicing with different topics.";
+
+        const vocabSummary = vocabUsed.length > 0 
+            ? `📚 Vocabulary identified: ${vocabUsed.join(', ')}` 
+            : "📚 Try to use more adjectives, comparatives and modal verbs.";
+
+        // Example answer aligned with the question
+        const exampleAnswer = matchedQ.suggestion_en;
+
+        feedbackDiv.innerHTML = `
+            <div class="flex-between">
+                <span class="score">${bandRounded}</span>
+                <span style="font-size:0.85rem; color:#4b5563;">${levelText} · ${percentage}%</span>
+            </div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:${percentage}%;background:${percentage > 60 ? '#1e7e6c' : percentage > 40 ? '#d97706' : '#dc2626'};"></div></div>
+            <p style="margin:8px 0;"><strong>${bandMessage}</strong></p>
+            <p style="font-size:0.9rem; color:#1a3d52;">${vocabSummary}</p>
+            <div style="margin:8px 0; font-size:0.9rem;">
+                ${details.join(' ')}
+            </div>
+            <div class="suggestion">
+                <strong>💡 Suggestions to improve:</strong><br>
+                ${suggestionText}
+            </div>
+            <div class="suggestion" style="margin-top:10px; background:#f0fdf4; border-left-color:#22c55e;">
+                <strong>🎯 Example answer for this question:</strong><br>
+                <em>"${exampleAnswer}"</em>
+                <button class="audio-btn" onclick="speakText('${exampleAnswer}')" style="margin-top:6px;">
+                    <i class="fas fa-volume-up"></i> Listen to example
+                </button>
+            </div>
+        `;
+
+        feedbackDiv.style.display = 'block';
+        state[candidate].evaluated = true;
+        document.getElementById(`status${candidate}`).textContent = 'Evaluated';
+        feedbackDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ===================== INITIALIZATION =====================
+    window.onload = function() {
+        renderQuestionSuggestions();
+        generateQuestionFor('A');
+        generateQuestionFor('B');
+
+        // Open first flashcard
+        const firstCard = document.querySelector('.flashcard');
+        if (firstCard) {
+            const content = firstCard.querySelector('.flashcard-content');
+            if (content) content.classList.add('active');
+        }
+
+        // Random question button
+        document.getElementById("randomQuestionBtn").addEventListener('click', function() {
+            const idx = Math.floor(Math.random() * questionBank.length);
+            document.getElementById("questionText").textContent = questionBank[idx].q;
+            speakText(questionBank[idx].q);
+        });
+    };
+</script>
+</body>
+</html>
